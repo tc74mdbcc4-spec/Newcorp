@@ -1,0 +1,709 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#101820">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<link rel="manifest" href="manifest.json">
+<title>MY TRANSFORMATION</title>
+
+<style>
+:root{--bg:#101820;--panel:#1d2b36;--muted:#aab8c3;--green:#39d98a;--line:#34434e;--red:#ff7b83}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:#fff;font:15px -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;padding:env(safe-area-inset-top) 15px calc(88px + env(safe-area-inset-bottom))}
+header{display:flex;justify-content:space-between;align-items:center;padding:17px 0}
+h1{font-size:21px;letter-spacing:.5px;margin:0}
+.muted,small{color:var(--muted)}
+.tag{color:var(--green);font-size:11px;font-weight:800}
+.card{background:var(--panel);border-radius:18px;padding:16px;margin:12px 0}
+.eyebrow{font-size:11px;color:var(--muted);letter-spacing:1px;font-weight:700}
+.big{font-size:35px;font-weight:850;margin:5px 0}
+.row{display:flex;justify-content:space-between;align-items:center;gap:10px}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.bar{height:9px;background:var(--line);border-radius:20px;overflow:hidden;margin:11px 0}
+.bar>i{display:block;height:100%;background:var(--green);border-radius:20px;width:0}
+button,.btn{border:0;border-radius:12px;background:var(--green);color:#082116;font-weight:800;padding:12px 13px;font-size:14px;cursor:pointer}
+button.secondary{background:#30414d;color:#fff}
+button.danger{background:#503038;color:#ffdce0}
+input,select{width:100%;background:#101820;color:white;border:1px solid var(--line);border-radius:10px;padding:12px;font-size:16px;margin:6px 0 12px}
+label{font-size:12px;color:var(--muted);display:block}
+nav{position:fixed;bottom:0;left:0;right:0;background:#17232c;border-top:1px solid var(--line);display:flex;justify-content:space-around;padding:8px 2px calc(9px + env(safe-area-inset-bottom));z-index:5}
+nav button{background:transparent;color:var(--muted);padding:7px 3px;font-size:11px;flex:1}
+nav button.active{color:var(--green)}
+.hidden{display:none!important}
+.food{border-bottom:1px solid var(--line);padding:10px 0}
+.pill{background:#30414d;border-radius:30px;padding:5px 9px;font-size:11px;color:var(--muted);white-space:nowrap}
+.macro{font-size:22px;font-weight:800}
+.notice{font-size:12px;color:var(--muted);line-height:1.5}
+canvas{width:100%;height:160px}
+.wide{width:100%}
+.section-title{font-weight:800;margin-bottom:8px}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.activity-item{border-bottom:1px solid var(--line);padding:10px 0}
+.activity-item:last-child{border:0}
+.kcal{color:var(--green);font-weight:800}
+.smallbtn{padding:8px 10px;font-size:12px}
+.tabdate{font-size:12px;color:var(--muted)}
+</style>
+</head>
+
+<body>
+
+<header>
+<div>
+<h1>MY TRANSFORMATION</h1>
+<small>TON SUIVI • TA DISCIPLINE</small>
+</div>
+<span class="tag">● ACTIF</span>
+</header>
+
+<main id="dashboard">
+<section class="card">
+<div class="eyebrow">POIDS ACTUEL</div>
+<div class="row">
+<div class="big"><span id="currentWeight">95.0</span> <small>kg</small></div>
+<span class="pill" id="weightDelta">Objectif 85 kg</span>
+</div>
+<div class="row muted">
+<span>Départ <b id="startLabel">95</b> kg</span>
+<span>Objectif <b id="goalLabel">85</b> kg</span>
+</div>
+<div class="bar"><i id="weightBar"></i></div>
+<small id="progressLabel">0 % du parcours</small>
+</section>
+
+<div class="grid">
+<section class="card">
+<div class="eyebrow">CALORIES MANGÉES</div>
+<div class="big" id="eaten">0</div>
+<small>kcal consommées</small>
+</section>
+<section class="card">
+<div class="eyebrow">RESTANTES</div>
+<div class="big" id="remaining">2300</div>
+<small>kcal disponibles</small>
+</section>
+</div>
+
+<section class="card">
+<div class="row">
+<b>Objectif quotidien</b>
+<b id="goalCaloriesLabel">2 300 kcal</b>
+</div>
+<div class="bar"><i id="calorieBar"></i></div>
+<small id="caloriePercent">0 % consommés</small>
+</section>
+
+<section class="card">
+<div class="eyebrow">MACROS DU JOUR</div>
+<div class="grid">
+<div><div class="macro" id="proteinTotal">0 g</div><small>Protéines</small></div>
+<div><div class="macro" id="carbTotal">0 g</div><small>Glucides</small></div>
+<div><div class="macro" id="fatTotal">0 g</div><small>Lipides</small></div>
+<div><div class="macro" id="waterTotal">0 / 8</div><small>Verres d'eau</small></div>
+</div>
+<div class="row" style="margin-top:12px">
+<button class="secondary" onclick="changeWater(-1)">− Eau</button>
+<button onclick="changeWater(1)">+ Eau</button>
+</div>
+</section>
+
+<section class="card">
+<div class="row">
+<b>Activité du jour</b>
+<span class="pill" id="activityKcal">0 kcal</span>
+</div>
+<div class="row">
+<span class="muted">Séances enregistrées</span>
+<b id="activityCount">0</b>
+</div>
+<label>Pas du jour</label>
+<input id="steps" type="number" value="10000" min="0" onchange="saveSteps()">
+</section>
+
+<section class="card">
+<div class="eyebrow">MON PROFIL</div>
+<div class="grid">
+<div><div class="macro" id="heightLabel">180 cm</div><small>Taille</small></div>
+<div><div class="macro" id="bmiLabel">—</div><small>IMC indicatif</small></div>
+<div><div class="macro" id="fatLabel">—</div><small>Masse grasse</small></div>
+<div><div class="macro" id="waistLabel">—</div><small>Tour de taille</small></div>
+</div>
+</section>
+</main>
+
+<main id="foodPage" class="hidden">
+<section class="card">
+<b>Ajouter un aliment</b>
+<p class="notice">Recherche un produit dans Open Food Facts, scanne son code-barres si ton navigateur le permet, ou saisis ses valeurs nutritionnelles.</p>
+
+<label>Rechercher un aliment ou un produit</label>
+<div class="row">
+<input id="foodSearch" placeholder="Ex. fromage blanc, pâtes..." style="margin-bottom:8px">
+<button onclick="searchFood()">Chercher</button>
+</div>
+<div id="searchResults"></div>
+<hr style="border-color:var(--line)">
+
+<label>Nom de l'aliment</label>
+<input id="foodName" placeholder="Ex. poulet, riz, yaourt">
+
+<div class="grid">
+<div><label>Quantité (g)</label><input id="foodGrams" type="number" value="100"></div>
+<div><label>Calories / 100 g</label><input id="foodKcal" type="number" value="0"></div>
+<div><label>Protéines / 100 g</label><input id="foodProtein" type="number" value="0"></div>
+<div><label>Glucides / 100 g</label><input id="foodCarbs" type="number" value="0"></div>
+<div><label>Lipides / 100 g</label><input id="foodFat" type="number" value="0"></div>
+</div>
+
+<button class="wide" onclick="addFood()">+ Ajouter au journal</button>
+</section>
+
+<section class="card">
+<div class="row">
+<b>Scanner un code-barres</b>
+<span class="pill">Caméra / saisie</span>
+</div>
+<button class="secondary wide" onclick="scanBarcode()">Ouvrir le scanner caméra</button>
+<div id="scanner" class="notice" style="margin-top:8px"></div>
+<label>Ou saisir le code-barres</label>
+<div class="row">
+<input id="barcodeInput" inputmode="numeric" placeholder="Code EAN du produit">
+<button onclick="lookupBarcode()">Rechercher</button>
+</div>
+</section>
+
+<section class="card">
+<div class="row">
+<b>Journal alimentaire</b>
+<button class="secondary smallbtn" onclick="resetDay()">Vider la journée</button>
+</div>
+<div id="foodList"></div>
+</section>
+</main>
+
+<main id="activityPage" class="hidden">
+<section class="card">
+<div class="section-title">Ajouter une activité</div>
+<label>Activité</label>
+<select id="activityType" onchange="activityForm()">
+<option value="gym">Salle – Full body</option>
+<option value="volley">Volleyball</option>
+<option value="padel">Padel</option>
+<option value="ski">Ski</option>
+<option value="walk">Marche</option>
+<option value="run">Course à pied</option>
+<option value="bike">Vélo</option>
+<option value="swim">Natation</option>
+<option value="football">Football</option>
+<option value="tennis">Tennis</option>
+<option value="hike">Randonnée</option>
+<option value="other">Autre activité</option>
+</select>
+
+<div id="gymFields">
+<div class="section-title">Cardio de ta séance de salle</div>
+<label>Corde à sauter – nombre de minutes (blocs d'une minute)</label>
+<input id="ropeMinutes" type="number" min="0" max="180" value="0" placeholder="Ex. 10">
+<div class="notice">Chaque minute de corde est comptabilisée séparément. Estimation selon ton poids.</div>
+
+<label style="margin-top:8px">Tapis incliné</label>
+<select id="treadmillOn" onchange="document.getElementById('treadmillFields').classList.toggle('hidden',this.value!=='yes')">
+<option value="no">Non, pas de tapis</option>
+<option value="yes">Oui, j'en ai fait</option>
+</select>
+
+<div id="treadmillFields" class="hidden">
+<div class="two">
+<div>
+<label>Durée (min)</label>
+<input id="treadMinutes" type="number" value="20" min="1">
+</div>
+<div>
+<label>Vitesse (km/h)</label>
+<select id="treadSpeed">
+<option value="4">4 km/h</option>
+<option value="4.5" selected>4,5 km/h</option>
+<option value="5">5 km/h</option>
+</select>
+</div>
+<div>
+<label>Inclinaison (%)</label>
+<select id="treadIncline">
+<option value="11">11 %</option>
+<option value="12" selected>12 %</option>
+</select>
+</div>
+</div>
+<p class="notice">Réglage habituel prérempli : 15–20 min, inclinaison 11–12 %, vitesse 4–5 km/h.</p>
+</div>
+
+<label>Durée totale de la séance (min), hors cardio saisi ci-dessus</label>
+<input id="gymDuration" type="number" value="45" min="0">
+</div>
+
+<div id="generalFields" class="hidden">
+<label>Durée (minutes)</label>
+<input id="activityDuration" type="number" min="1" value="60">
+<label>Intensité</label>
+<select id="activityIntensity">
+<option value="0.85">Légère</option>
+<option value="1" selected>Modérée</option>
+<option value="1.15">Soutenue</option>
+</select>
+</div>
+
+<label>Note (facultatif)</label>
+<input id="activityNote" placeholder="Ex. séance jambes, match, sortie...">
+<button class="wide" onclick="addActivity()">Enregistrer l'activité</button>
+<p class="notice">Les calories dépensées sont des estimations basées sur le poids et l'intensité, pas une mesure médicale.</p>
+</section>
+
+<section class="card">
+<div class="row">
+<b>Journal sportif du jour</b>
+<span class="pill" id="activityTotalLabel">0 kcal</span>
+</div>
+<div id="activityList"></div>
+</section>
+</main>
+
+<main id="weightPage" class="hidden">
+<section class="card">
+<b>Enregistrer une pesée</b>
+<label>Poids (kg)</label>
+<input id="weighIn" type="number" step=".1" placeholder="Ex. 94.8">
+<button class="wide" onclick="addWeight()">Enregistrer ma pesée</button>
+</section>
+
+<section class="card">
+<b>Évolution du poids</b>
+<canvas id="chart" width="600" height="220"></canvas>
+<div id="weightHistory"></div>
+</section>
+
+<section class="card">
+<b>Mensurations & composition corporelle</b>
+<p class="notice">Tu peux saisir le pourcentage de masse grasse si tu le connais (balance à impédancemétrie ou mesure fiable). Il ne sera pas deviné par l'application.</p>
+<label>Masse grasse (%)</label>
+<input id="bodyFatInput" type="number" step=".1" placeholder="Ex. 20.5">
+<label>Tour de taille (cm)</label>
+<input id="waistInput" type="number" step=".5" placeholder="Ex. 88">
+<button class="wide" onclick="saveBodyMetrics()">Enregistrer mes mesures</button>
+</section>
+</main>
+
+<main id="settingsPage" class="hidden">
+<section class="card">
+<b>Mon profil</b>
+<label>Taille (cm)</label>
+<input id="heightInput" type="number" value="180">
+<label>Poids de départ (kg)</label>
+<input id="startWeight" type="number" step=".1">
+<label>Poids actuel (kg)</label>
+<input id="profileWeight" type="number" step=".1">
+<label>Objectif final (kg)</label>
+<input id="goalWeight" type="number" step=".1">
+<label>Calories quotidiennes</label>
+<input id="calorieGoal" type="number">
+<button class="wide" onclick="saveSettings()">Enregistrer les objectifs</button>
+</section>
+
+<p class="notice">Les données sont enregistrées sur cet appareil dans ce navigateur. Exporte régulièrement une sauvegarde. L'application n'est pas encore publiée sur Internet.</p>
+<button class="secondary wide" onclick="exportData()">Exporter mes données</button>
+<p class="notice">Pour l'installer sur l'écran d'accueil de l'iPhone, le site devra être publié en HTTPS : Safari → Partager → Sur l'écran d'accueil.</p>
+</main>
+
+<nav>
+<button class="active" data-page="dashboard">⌂<br>Accueil</button>
+<button data-page="foodPage">＋<br>Repas</button>
+<button data-page="activityPage">⚡<br>Sport</button>
+<button data-page="weightPage">↗<br>Poids</button>
+<button data-page="settingsPage">⚙<br>Profil</button>
+</nav>
+
+<script>
+const KEY='myTransformationV2', today=()=>new Date().toISOString().slice(0,10);
+
+let state=JSON.parse(localStorage.getItem(KEY)||'null')
+||JSON.parse(localStorage.getItem('myTransformationV1')||'null')
+||{start:95,current:95,goal:85,height:180,calorieGoal:2300,foods:[],weights:[{date:new Date().toLocaleDateString('fr-FR'),weight:95}],water:0,steps:10000};
+
+state.height=state.height||180;
+state.bodyFat=state.bodyFat??null;
+state.waist=state.waist??null;
+state.daily=state.daily||{};
+state.day=today();
+
+function dayData(){
+if(!state.daily[today()]){
+let migrate=Object.keys(state.daily).length===0;
+state.daily[today()]={foods:migrate?(state.foods||[]):[],activities:[],water:migrate?(state.water||0):0,steps:state.steps||10000}
+}
+return state.daily[today()];
+}
+
+function persist(){
+state.foods=dayData().foods;
+state.water=dayData().water;
+state.steps=dayData().steps;
+localStorage.setItem(KEY,JSON.stringify(state));
+render();
+}
+
+function totals(){
+return dayData().foods.reduce((a,f)=>({
+kcal:a.kcal+f.kcal,
+p:a.p+f.p,
+c:a.c+f.c,
+f:a.f+f.f
+}),{kcal:0,p:0,c:0,f:0});
+}
+
+function esc(s){
+return String(s).replace(/[&<>"']/g,c=>({
+'&':'&amp;',
+'<':'&lt;',
+'>':'&gt;',
+'"':'&quot;',
+"'":'&#39;'
+}[c]));
+}
+
+function render(){
+let d=dayData(),t=totals(),
+remain=state.calorieGoal-t.kcal,
+progress=Math.max(0,Math.min(100,(state.start-state.current)/(state.start-state.goal||1)*100)),
+ak=d.activities.reduce((s,a)=>s+a.kcal,0);
+
+document.getElementById('currentWeight').textContent=Number(state.current).toFixed(1);
+document.getElementById('startLabel').textContent=state.start;
+document.getElementById('goalLabel').textContent=state.goal;
+document.getElementById('weightDelta').textContent=(state.start-state.current>=0?'−':'＋')+Math.abs(state.start-state.current).toFixed(1)+' kg';
+document.getElementById('weightBar').style.width=progress+'%';
+document.getElementById('progressLabel').textContent=Math.round(progress)+' % du parcours';
+document.getElementById('eaten').textContent=Math.round(t.kcal);
+document.getElementById('remaining').textContent=Math.round(remain);
+document.getElementById('remaining').style.color=remain<0?'#ff7777':'#39d98a';
+document.getElementById('goalCaloriesLabel').textContent=state.calorieGoal.toLocaleString('fr-FR')+' kcal';
+document.getElementById('calorieBar').style.width=Math.min(100,t.kcal/state.calorieGoal*100)+'%';
+document.getElementById('caloriePercent').textContent=Math.round(t.kcal/state.calorieGoal*100)+' % consommés';
+document.getElementById('proteinTotal').textContent=Math.round(t.p)+' g';
+document.getElementById('carbTotal').textContent=Math.round(t.c)+' g';
+document.getElementById('fatTotal').textContent=Math.round(t.f)+' g';
+document.getElementById('waterTotal').textContent=d.water+' / 8';
+document.getElementById('steps').value=d.steps;
+document.getElementById('activityKcal').textContent=Math.round(ak)+' kcal';
+document.getElementById('activityCount').textContent=d.activities.length;
+document.getElementById('activityTotalLabel').textContent=Math.round(ak)+' kcal';
+document.getElementById('heightLabel').textContent=state.height+' cm';
+
+let bmi=state.current/((state.height/100)**2);
+document.getElementById('bmiLabel').textContent=isFinite(bmi)?bmi.toFixed(1):'—';
+document.getElementById('fatLabel').textContent=state.bodyFat==null?'—':state.bodyFat+' %';
+document.getElementById('waistLabel').textContent=state.waist==null?'—':state.waist+' cm';
+
+document.getElementById('foodList').innerHTML=d.foods.length
+?d.foods.map((f,i)=>`<div class="food row"><div><b>${esc(f.name)}</b><br><small>${f.grams} g • P ${f.p.toFixed(1)} g • G ${f.c.toFixed(1)} g • L ${f.f.toFixed(1)} g</small></div><div style="text-align:right"><b>${Math.round(f.kcal)} kcal</b><br><button class="danger smallbtn" onclick="removeFood(${i})">Supprimer</button></div></div>`).join('')
+:'<p class="muted">Aucun aliment ajouté aujourd’hui.</p>';
+
+document.getElementById('activityList').innerHTML=d.activities.length
+?d.activities.map((a,i)=>`<div class="activity-item row"><div><b>${esc(a.name)}</b><br><small>${esc(a.detail||'')} ${a.note?'• '+esc(a.note):''}</small></div><div style="text-align:right"><b class="kcal">${Math.round(a.kcal)} kcal</b><br><button class="danger smallbtn" onclick="removeActivity(${i})">Supprimer</button></div></div>`).join('')
+:'<p class="muted">Aucune activité enregistrée aujourd’hui.</p>';
+
+document.getElementById('weightHistory').innerHTML=[...state.weights].reverse().map(w=>`<div class="food row"><span>${w.date}</span><b>${Number(w.weight).toFixed(1)} kg</b></div>`).join('');
+drawChart();
+}
+
+function addFood(){
+let name=foodName.value.trim(),g=+foodGrams.value||0;
+if(!name||g<=0)return alert('Indique un aliment et une quantité valide.');
+let factor=g/100;
+dayData().foods.push({
+name,grams:g,
+kcal:(+foodKcal.value||0)*factor,
+p:(+foodProtein.value||0)*factor,
+c:(+foodCarbs.value||0)*factor,
+f:(+foodFat.value||0)*factor
+});
+foodName.value='';
+persist();
+}
+
+function removeFood(i){
+dayData().foods.splice(i,1);
+persist();
+}
+
+function resetDay(){
+if(confirm('Effacer les aliments de la journée ?')){
+dayData().foods=[];
+persist();
+}
+}
+
+function changeWater(n){
+dayData().water=Math.max(0,Math.min(8,dayData().water+n));
+persist();
+}
+
+async function searchFood(){
+let q=foodSearch.value.trim(),box=searchResults;
+if(!q)return;
+box.textContent='Recherche...';
+
+try{
+let r=await fetch('https://world.openfoodfacts.org/cgi/search.pl?search_terms='+encodeURIComponent(q)+'&search_simple=1&action=process&json=1&page_size=8');
+let j=await r.json();
+
+box.innerHTML=(j.products||[])
+.filter(p=>p.product_name&&p.nutriments)
+.map(p=>`<div class="food"><div class="row"><div><b>${esc(p.product_name)}</b><br><small>${esc(p.brands||'Produit')}</small></div><button onclick='selectProduct(${JSON.stringify({name:p.product_name,k:p.nutriments['energy-kcal_100g']||0,p:p.nutriments.proteins_100g||0,c:p.nutriments.carbohydrates_100g||0,f:p.nutriments.fat_100g||0}).replace(/'/g,"&#39;")})'>Choisir</button></div></div>`).join('')
+||'Aucun résultat.';
+}catch(e){
+box.textContent='Recherche indisponible. Réessaie.';
+}
+}
+
+function selectProduct(p){
+foodName.value=p.name;
+foodKcal.value=Math.round(p.k);
+foodProtein.value=p.p;
+foodCarbs.value=p.c;
+foodFat.value=p.f;
+foodGrams.value=100;
+searchResults.textContent='Produit sélectionné. Ajuste la quantité puis ajoute-le.';
+}
+
+async function lookupBarcode(){
+let code=barcodeInput.value.trim();
+if(!code)return;
+scanner.textContent='Recherche du produit...';
+
+try{
+let r=await fetch('https://world.openfoodfacts.org/api/v2/product/'+encodeURIComponent(code)+'.json');
+let j=await r.json();
+if(j.status!==1)throw Error();
+
+let p=j.product,n=p.nutriments||{};
+selectProduct({
+name:p.product_name||'Produit scanné',
+k:n['energy-kcal_100g']||0,
+p:n.proteins_100g||0,
+c:n.carbohydrates_100g||0,
+f:n.fat_100g||0
+});
+
+scanner.textContent='Produit trouvé. Vérifie les informations nutritionnelles.';
+foodSearch.value=code;
+}catch(e){
+scanner.textContent='Produit introuvable. Essaie la recherche par nom ou saisis les valeurs.';
+}
+}
+
+async function scanBarcode(){
+let box=scanner;
+
+if(!('BarcodeDetector'in window)){
+box.textContent='La lecture caméra intégrée n’est pas prise en charge par ce navigateur iPhone. Saisis le code-barres dans le champ juste en dessous ou recherche le produit par son nom.';
+return;
+}
+
+try{
+let stream=await navigator.mediaDevices.getUserMedia({video:{facingMode:'environment'}});
+let video=document.createElement('video');
+video.autoplay=true;
+video.playsInline=true;
+video.style.width='100%';
+video.srcObject=stream;
+box.innerHTML='';
+box.append(video);
+
+let detector=new BarcodeDetector({formats:['ean_13','ean_8','upc_a','upc_e']});
+await video.play();
+
+let loop=async()=>{
+if(!video.srcObject)return;
+let codes=await detector.detect(video);
+if(codes.length){
+stream.getTracks().forEach(t=>t.stop());
+barcodeInput.value=codes[0].rawValue;
+lookupBarcode();
+}else requestAnimationFrame(loop);
+};
+loop();
+
+}catch(e){
+box.textContent='Autorise l’accès à la caméra, ou saisis le code-barres manuellement.';
+}
+}
+
+function activityForm(){
+let gym=activityType.value==='gym';
+gymFields.classList.toggle('hidden',!gym);
+generalFields.classList.toggle('hidden',gym);
+}
+
+const MET={
+volley:6,padel:6, ski:7,walk:3.5,run:9.8,
+bike:7,swim:7,football:7,tennis:7,hike:6,other:4
+};
+
+function estimate(met,minutes){
+return met*3.5*state.current/200*minutes;
+}
+
+function addActivity(){
+let type=activityType.value,name='',detail='',kcal=0,note=activityNote.value.trim();
+
+if(type==='gym'){
+name='Salle – Full body';
+
+let rope=Math.max(0,+ropeMinutes.value||0);
+let duration=Math.max(0,+gymDuration.value||0);
+let tread=treadmillOn.value==='yes';
+let tm=tread?Math.max(0,+treadMinutes.value||0):0;
+let speed=tread?+treadSpeed.value:0;
+let incline=tread?+treadIncline.value:0;
+
+let ropeKcal=estimate(11.8,rope);
+let gymKcal=estimate(4.5,duration);
+let treadMET=7.5+(speed-4)*.65+(incline-11)*.35;
+let treadKcal=tread?estimate(treadMET,tm):0;
+
+kcal=ropeKcal+gymKcal+treadKcal;
+
+detail=`Full body ${duration} min • Corde ${rope} min (${rope} × 1 min) • ${tread?`Tapis ${tm} min, ${speed} km/h, pente ${incline}%`:'Sans tapis'} • ${Math.round(ropeKcal)} kcal corde`;
+
+}else{
+let mins=Math.max(1,+activityDuration.value||0);
+let mult=+activityIntensity.value;
+kcal=estimate((MET[type]||4)*mult,mins);
+name=activityType.options[activityType.selectedIndex].text;
+detail=`${mins} min • ${activityIntensity.options[activityIntensity.selectedIndex].text}`;
+}
+
+dayData().activities.push({name,detail,kcal,note});
+activityNote.value='';
+persist();
+alert('Activité enregistrée. Calories estimées : '+Math.round(kcal)+' kcal.');
+}
+
+function removeActivity(i){
+dayData().activities.splice(i,1);
+persist();
+}
+
+function addWeight(){
+let w=+weighIn.value;
+if(w<30||w>300)return alert('Vérifie le poids saisi.');
+state.current=w;
+state.weights.push({date:new Date().toLocaleDateString('fr-FR'),weight:w});
+persist();
+weighIn.value='';
+}
+
+function saveBodyMetrics(){
+if(bodyFatInput.value!=='')state.bodyFat=+bodyFatInput.value;
+if(waistInput.value!=='')state.waist=+waistInput.value;
+persist();
+alert('Mensurations enregistrées.');
+}
+
+function saveSettings(){
+state.height=+heightInput.value||state.height;
+state.start=+startWeight.value||state.start;
+state.current=+profileWeight.value||state.current;
+state.goal=+goalWeight.value||state.goal;
+state.calorieGoal=+calorieGoal.value||state.calorieGoal;
+persist();
+alert('Profil enregistré.');
+}
+
+function saveSteps(){
+dayData().steps=+steps.value||0;
+persist();
+}
+
+function exportData(){
+let a=document.createElement('a');
+let b=new Blob([JSON.stringify(state,null,2)],{type:'application/json'});
+a.href=URL.createObjectURL(b);
+a.download='my-transformation-sauvegarde.json';
+a.click();
+URL.revokeObjectURL(a.href);
+}
+
+function drawChart(){
+let c=document.getElementById('chart');
+if(!c)return;
+
+let x=c.getContext('2d'),w=c.width,h=c.height;
+x.clearRect(0,0,w,h);
+
+let arr=state.weights;
+
+if(arr.length<2){
+x.fillStyle='#aab8c3';
+x.font='20px sans-serif';
+x.fillText('Ajoute plusieurs pesées',170,110);
+return;
+}
+
+let vals=arr.map(a=>a.weight);
+let min=Math.min(...vals)-1,max=Math.max(...vals)+1;
+
+x.strokeStyle='#39d98a';
+x.lineWidth=4;
+x.beginPath();
+
+arr.forEach((a,i)=>{
+let px=30+i*(w-60)/(arr.length-1);
+let py=h-25-(a.weight-min)/(max-min)*(h-55);
+i?x.lineTo(px,py):x.moveTo(px,py);
+});
+
+x.stroke();
+x.fillStyle='#fff';
+
+arr.forEach((a,i)=>{
+let px=30+i*(w-60)/(arr.length-1);
+let py=h-25-(a.weight-min)/(max-min)*(h-55);
+x.beginPath();
+x.arc(px,py,5,0,Math.PI*2);
+x.fill();
+});
+}
+
+document.querySelectorAll('nav button').forEach(b=>b.onclick=()=>{
+document.querySelectorAll('nav button').forEach(x=>x.classList.remove('active'));
+b.classList.add('active');
+
+['dashboard','foodPage','activityPage','weightPage','settingsPage'].forEach(id=>
+document.getElementById(id).classList.toggle('hidden',id!==b.dataset.page)
+);
+
+if(b.dataset.page==='settingsPage'){
+heightInput.value=state.height;
+startWeight.value=state.start;
+profileWeight.value=state.current;
+goalWeight.value=state.goal;
+calorieGoal.value=state.calorieGoal;
+}
+
+if(b.dataset.page==='weightPage'){
+bodyFatInput.value=state.bodyFat??'';
+waistInput.value=state.waist??'';
+}
+});
+
+if('serviceWorker'in navigator)
+window.addEventListener('load',()=>navigator.serviceWorker.register('./sw.js').catch(()=>{}));
+
+render();
+activityForm();
+</script>
+</body>
+</html>
